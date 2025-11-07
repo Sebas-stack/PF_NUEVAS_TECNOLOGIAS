@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Monitoreo Emocional{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <h1 style="text-align: center; color: white; margin-bottom: 30px;">
+        📊 Dashboard de Monitoreo Emocional
+    </h1>
+    
+    {% if error %}
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">⚠️ Error</h2>
+        </div>
+        <p>Hubo un problema al cargar los datos del dashboard. Por favor, intenta más tarde.</p>
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="{{ url_for('encuesta') }}" class="btn">Completar Nueva Encuesta</a>
+        </div>
+    </div>
+    {% else %}
+    
+    <!-- Estadísticas Generales -->
+    {% if estadisticas %}
+    <div class="stats-grid">
+        <div class="stat-card">
+            <span class="stat-number">{{ estadisticas.total_usuarios or 0 }}</span>
+            <div class="stat-label">Usuarios Registrados</div>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number">{{ estadisticas.total_encuestas or 0 }}</span>
+            <div class="stat-label">Encuestas Completadas</div>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number">{{ "%.1f"|format(estadisticas.promedio_bienestar or 0) }}</span>
+            <div class="stat-label">Bienestar Promedio</div>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number">{{ num_encuestas_usuario or 0 }}</span>
+            <div class="stat-label">Tus Encuestas</div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Información Personal del Usuario -->
+    <div class="dashboard">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">👤 Tu Estado Actual</h2>
+            </div>
+            
+            {% if ultima_puntuacion %}
+            <div style="text-align: center; margin-bottom: 20px;">
+                <div style="font-size: 48px; font-weight: bold; 
+                            color: {{ ultima_puntuacion.color }};">
+                    {{ ultima_puntuacion.puntuacion }}
+                </div>
+                <div style="font-size: 18px; color: {{ ultima_puntuacion.color }};">
+                    {{ ultima_puntuacion.nivel }}
+                </div>
+                <div style="font-size: 14px; color: #666; margin-top: 10px;">
+                    Última evaluación de bienestar
+                </div>
+            </div>
+            
+            <div style="background: #f9f9f9; padding: 15px; border-radius: 8px;">
+                <h4>Factores Evaluados:</h4>
+                <ul style="margin-top: 10px;">
+                    <li>Estado emocional: {{ "%.1f"|format(ultima_puntuacion.factores.emocional) }}/10</li>
+                    <li>Calidad del sueño: {{ "%.0f"|format(ultima_puntuacion.factores.sueno * 100) }}%</li>
+                    <li>Actividad física: {{ "%.0f"|format(ultima_puntuacion.factores.ejercicio * 100) }}%</li>
+                    <li>Socialización: {{ "%.0f"|format(ultima_puntuacion.factores.social * 100) }}%</li>
+                </ul>
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 40px;">
+                <div style="font-size: 64px; margin-bottom: 20px;">📝</div>
+                <h3>¡Completa tu primera encuesta!</h3>
+                <p style="color: #666; margin: 15px 0;">
+                    Para comenzar a monitorear tu bienestar emocional, completa una encuesta.
+                </p>
+                <a href="{{ url_for('encuesta') }}" class="btn" style="margin-top: 15px;">
+                    Completar Encuesta
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Alertas del Usuario -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">🚨 Alertas y Notificaciones</h2>
+            </div>
+            
+            {% if alertas_usuario %}
+            <div class="alerts-section">
+                {% for alerta in alertas_usuario %}
+                <div class="alert alert-{{ alerta.nivel_riesgo }}">
+                    <strong>{{ alerta.tipo.replace('_', ' ').title() }}</strong><br>
+                    {{ alerta.descripcion }}
+                </div>
+                {% endfor %}
+                
+                {% if alertas_nuevas and alertas_nuevas > 0 %}
+                <div style="background: #e3f2fd; padding: 15px; border-radius: 8px; margin-top: 15px;">
+                    <strong>💡 Recomendación:</strong> 
+                    Se han detectado {{ alertas_nuevas }} nuevas alertas. 
+                    <a href="{{ url_for('recomendaciones') }}" style="color: var(--primary-color);">
+                        Ver recomendaciones personalizadas
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            {% else %}
+            <div style="text-align: center; padding: 30px;">
+                <div style="font-size: 48px; margin-bottom: 15px;">✅</div>
+                <h4>¡Sin alertas!</h4>
+                <p style="color: #666;">
+                    No se han detectado patrones de riesgo en tu bienestar emocional.
+                </p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Gráficos y Visualizaciones -->
+    {% if graficos %}
+    <div class="charts-grid">
+        {% if graficos.estado_general %}
+        <div class="chart-container">
+            <h3 style="margin-bottom: 15px;">📈 Estado Emocional General</h3>
+            <img src="{{ graficos.estado_general }}" alt="Estado Emocional General" loading="lazy">
+        </div>
+        {% endif %}
+        
+        {% if graficos.tendencias %}
+        <div class="chart-container">
+            <h3 style="margin-bottom: 15px;">📊 Tendencias Temporales</h3>
+            <img src="{{ graficos.tendencias }}" alt="Tendencias Temporales" loading="lazy">
+        </div>
+        {% endif %}
+        
+        {% if graficos.comparativo %}
+        <div class="chart-container">
+            <h3 style="margin-bottom: 15px;">👥 Análisis Comparativo</h3>
+            <img src="{{ graficos.comparativo }}" alt="Análisis Comparativo" loading="lazy">
+        </div>
+        {% endif %}
+        
+        {% if graficos.alertas %}
+        <div class="chart-container">
+            <h3 style="margin-bottom: 15px;">⚠️ Análisis de Riesgo</h3>
+            <img src="{{ graficos.alertas }}" alt="Análisis de Riesgo" loading="lazy">
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+    
+    <!-- Acciones Rápidas -->
+    <div class="card" style="margin-top: 30px;">
+        <div class="card-header">
+            <h2 class="card-title">⚡ Acciones Rápidas</h2>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+            <a href="{{ url_for('encuesta') }}" class="btn" style="padding: 15px; text-align: center;">
+                📝 Nueva Encuesta
+            </a>
+            <a href="{{ url_for('recomendaciones') }}" class="btn btn-secondary" style="padding: 15px; text-align: center;">
+                💡 Ver Recomendaciones
+            </a>
+            <button onclick="refreshDashboard()" class="btn" style="padding: 15px;">
+                🔄 Actualizar Datos
+            </button>
+            <button onclick="exportData()" class="btn btn-warning" style="padding: 15px;">
+                📥 Exportar Datos
+            </button>
+        </div>
+    </div>
+    
+    {% endif %}
+</div>
+
+<!-- Modal para exportar datos -->
+<div id="exportModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+                               background: rgba(0,0,0,0.5); z-index: 1000;">
+    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); 
+                background: white; padding: 30px; border-radius: 10px; max-width: 400px; width: 90%;">
+        <h3 style="margin-bottom: 20px;">📥 Exportar Datos</h3>
+        <p style="margin-bottom: 20px;">Selecciona qué datos quieres exportar:</p>
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 10px;">
+                <input type="checkbox" id="exportEncuestas" checked> Mis encuestas
+            </label>
+            <label style="display: block; margin-bottom: 10px;">
+                <input type="checkbox" id="exportEstadisticas" checked> Estadísticas personales
+            </label>
+            <label style="display: block; margin-bottom: 10px;">
+                <input type="checkbox" id="exportAlertas"> Alertas generadas
+            </label>
+        </div>
+        
+        <div style="text-align: center;">
+            <button onclick="closeExportModal()" class="btn btn-secondary" style="margin-right: 10px;">
+                Cancelar
+            </button>
+            <button onclick="downloadData()" class="btn">
+                Descargar
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Actualizar dashboard
+function refreshDashboard() {
+    location.reload();
+}
+
+// Modal de exportación
+function exportData() {
+    document.getElementById('exportModal').style.display = 'block';
+}
+
+function closeExportModal() {
+    document.getElementById('exportModal').style.display = 'none';
+}
+
+function downloadData() {
+    const includeEncuestas = document.getElementById('exportEncuestas').checked;
+    const includeEstadisticas = document.getElementById('exportEstadisticas').checked;
+    const includeAlertas = document.getElementById('exportAlertas').checked;
+    
+    // Crear datos de exportación
+    let data = {
+        fecha_exportacion: new Date().toISOString(),
+        usuario: '{{ usuario_nombre }}',
+        datos: {}
+    };
+    
+    if (includeEncuestas) {
+        // En una implementación real, esto vendría de la API
+        data.datos.encuestas = 'Datos de encuestas del usuario';
+    }
+    
+    if (includeEstadisticas) {
+        data.datos.estadisticas = {{ estadisticas|tojson|safe if estadisticas else '{}' }};
+    }
+    
+    if (includeAlertas) {
+        data.datos.alertas = {{ alertas_usuario|tojson|safe if alertas_usuario else '[]' }};
+    }
+    
+    // Crear y descargar archivo
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `monitoreo_emocional_${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    closeExportModal();
+    alert('Datos exportados exitosamente');
+}
+
+// Animaciones de entrada
+document.addEventListener('DOMContentLoaded', function() {
+    const cards = document.querySelectorAll('.card, .stat-card, .chart-container');
+    cards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        
+        setTimeout(() => {
+            card.style.transition = 'all 0.6s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+    
+    // Cerrar modal al hacer clic fuera
+    document.getElementById('exportModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeExportModal();
+        }
+    });
+});
+
+// Auto-refresh cada 5 minutos
+setInterval(function() {
+    console.log('Auto-actualizando estadísticas...');
+    // En una implementación real, esto haría una llamada AJAX para actualizar solo las estadísticas
+}, 300000); // 5 minutos
+
+// Notificaciones de nuevas alertas
+{% if alertas_nuevas and alertas_nuevas > 0 %}
+setTimeout(function() {
+    if (confirm('Se han detectado {{ alertas_nuevas }} nuevas alertas sobre tu bienestar. ¿Quieres ver las recomendaciones personalizadas?')) {
+        window.location.href = '{{ url_for("recomendaciones") }}';
+    }
+}, 2000);
+{% endif %}
+</script>
+{% endblock %}

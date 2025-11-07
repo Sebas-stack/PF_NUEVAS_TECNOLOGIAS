@@ -1,0 +1,355 @@
+{% extends "base.html" %}
+
+{% block title %}Recomendaciones - Monitoreo Emocional{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <h1 style="text-align: center; color: white; margin-bottom: 30px;">
+        💡 Recomendaciones Personalizadas
+    </h1>
+    
+    <div class="card" style="margin-bottom: 30px;">
+        <div class="card-header">
+            <h2 class="card-title">🎯 Basado en tu perfil emocional</h2>
+        </div>
+        <p>
+            Estas recomendaciones han sido generadas específicamente para ti basándose en 
+            tus encuestas recientes y los patrones detectados en tu bienestar emocional.
+        </p>
+    </div>
+    
+    {% if alertas %}
+    <div class="card" style="margin-bottom: 30px;">
+        <div class="card-header">
+            <h2 class="card-title">⚠️ Alertas Activas</h2>
+        </div>
+        <div class="alerts-section">
+            {% for alerta in alertas %}
+            <div class="alert alert-{{ alerta.nivel_riesgo }}">
+                <strong>{{ alerta.tipo.replace('_', ' ').title() }}</strong><br>
+                {{ alerta.descripcion }}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Recomendaciones Inmediatas -->
+    {% if recomendaciones.inmediatas %}
+    <div class="card" style="margin-bottom: 30px;">
+        <div class="card-header">
+            <h2 class="card-title">🚨 Acciones Inmediatas</h2>
+        </div>
+        <div style="background: #fff3cd; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <strong>⏰ Para hacer hoy:</strong>
+        </div>
+        <ul style="list-style-type: none; padding: 0;">
+            {% for recomendacion in recomendaciones.inmediatas %}
+            <li style="margin-bottom: 15px; padding: 15px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid var(--danger-color);">
+                <strong>🎯</strong> {{ recomendacion }}
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+    
+    <!-- Hábitos Saludables -->
+    {% if recomendaciones.habitos %}
+    <div class="card" style="margin-bottom: 30px;">
+        <div class="card-header">
+            <h2 class="card-title">🌱 Hábitos para Desarrollar</h2>
+        </div>
+        <div style="background: #e8f5e8; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <strong>📅 Para implementar gradualmente:</strong>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 15px;">
+            {% for habito in recomendaciones.habitos %}
+            <div style="padding: 20px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid var(--success-color);">
+                <div style="font-weight: bold; margin-bottom: 10px;">🌟 Hábito Saludable</div>
+                <div>{{ habito }}</div>
+                <div style="margin-top: 15px;">
+                    <button onclick="addToMyHabits('{{ habito }}')" class="btn" style="padding: 8px 15px; font-size: 12px;">
+                        ➕ Agregar a mis hábitos
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Recursos de Apoyo -->
+    {% if recomendaciones.recursos %}
+    <div class="card" style="margin-bottom: 30px;">
+        <div class="card-header">
+            <h2 class="card-title">📚 Recursos de Apoyo</h2>
+        </div>
+        <div style="background: #e3f2fd; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <strong>🔗 Recursos disponibles para ti:</strong>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
+            {% for recurso in recomendaciones.recursos %}
+            <div style="padding: 20px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid var(--info-color);">
+                <div style="font-weight: bold; margin-bottom: 10px;">📖 Recurso</div>
+                <div>{{ recurso }}</div>
+                <div style="margin-top: 15px;">
+                    <button onclick="saveResource('{{ recurso }}')" class="btn btn-secondary" style="padding: 8px 15px; font-size: 12px;">
+                        💾 Guardar recurso
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Ayuda Profesional -->
+    {% if recomendaciones.profesional %}
+    <div class="card" style="margin-bottom: 30px; border: 2px solid var(--danger-color);">
+        <div class="card-header" style="background: #ffebee;">
+            <h2 class="card-title" style="color: var(--danger-color);">🩺 Ayuda Profesional Recomendada</h2>
+        </div>
+        <div style="background: #ffebee; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <strong>⚠️ Importante: Se recomienda buscar ayuda profesional</strong>
+        </div>
+        <ul style="list-style-type: none; padding: 0;">
+            {% for recomendacion in recomendaciones.profesional %}
+            <li style="margin-bottom: 15px; padding: 20px; background: #fff5f5; border-radius: 8px; border: 2px solid var(--danger-color);">
+                <strong>🚨</strong> {{ recomendacion }}
+            </li>
+            {% endfor %}
+        </ul>
+        
+        <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin-top: 20px;">
+            <h4>📞 Contactos de Emergencia:</h4>
+            <ul style="margin-top: 15px;">
+                <li><strong>Línea Nacional de Prevención del Suicidio:</strong> 988</li>
+                <li><strong>Línea de Crisis 24/7:</strong> 1-800-273-8255</li>
+                <li><strong>Chat de Crisis:</strong> 
+                    <a href="https://suicidepreventionlifeline.org/chat/" target="_blank" style="color: var(--primary-color);">
+                        Acceder al chat
+                    </a>
+                </li>
+                <li><strong>Emergencias:</strong> 911</li>
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Plan de Acción Personal -->
+    <div class="card" style="margin-bottom: 30px;">
+        <div class="card-header">
+            <h2 class="card-title">📋 Tu Plan de Acción Personal</h2>
+        </div>
+        
+        <div id="personalPlan">
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                <h4>✅ Mis Compromisos:</h4>
+                <div id="myCommitments" style="margin-top: 15px;">
+                    <em>Agrega hábitos desde las recomendaciones para crear tu plan personalizado</em>
+                </div>
+            </div>
+            
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
+                <h4>💾 Recursos Guardados:</h4>
+                <div id="savedResources" style="margin-top: 15px;">
+                    <em>Guarda recursos útiles para acceder fácilmente</em>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Acciones -->
+    <div style="text-align: center; margin: 40px 0;">
+        <a href="{{ url_for('dashboard') }}" class="btn" style="margin-right: 15px; padding: 15px 30px;">
+            🏠 Volver al Dashboard
+        </a>
+        <a href="{{ url_for('encuesta') }}" class="btn btn-secondary" style="margin-right: 15px; padding: 15px 30px;">
+            📝 Nueva Encuesta
+        </a>
+        <button onclick="downloadRecommendations()" class="btn btn-warning" style="padding: 15px 30px;">
+            📥 Descargar Recomendaciones
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Datos locales para el plan personal
+let myHabits = JSON.parse(localStorage.getItem('myHabits') || '[]');
+let savedResources = JSON.parse(localStorage.getItem('savedResources') || '[]');
+
+// Agregar hábito al plan personal
+function addToMyHabits(habit) {
+    if (!myHabits.includes(habit)) {
+        myHabits.push(habit);
+        localStorage.setItem('myHabits', JSON.stringify(myHabits));
+        updatePersonalPlan();
+        showNotification('Hábito agregado a tu plan personal', 'success');
+    } else {
+        showNotification('Este hábito ya está en tu plan', 'info');
+    }
+}
+
+// Guardar recurso
+function saveResource(resource) {
+    if (!savedResources.includes(resource)) {
+        savedResources.push(resource);
+        localStorage.setItem('savedResources', JSON.stringify(savedResources));
+        updatePersonalPlan();
+        showNotification('Recurso guardado', 'success');
+    } else {
+        showNotification('Este recurso ya está guardado', 'info');
+    }
+}
+
+// Actualizar plan personal
+function updatePersonalPlan() {
+    const commitmentsDiv = document.getElementById('myCommitments');
+    const resourcesDiv = document.getElementById('savedResources');
+    
+    // Actualizar compromisos
+    if (myHabits.length > 0) {
+        commitmentsDiv.innerHTML = myHabits.map((habit, index) => `
+            <div style="margin-bottom: 10px; padding: 10px; background: white; border-radius: 5px; border-left: 3px solid var(--success-color);">
+                <span>${habit}</span>
+                <button onclick="removeHabit(${index})" style="float: right; background: var(--danger-color); color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;">
+                    ❌ Remover
+                </button>
+            </div>
+        `).join('');
+    } else {
+        commitmentsDiv.innerHTML = '<em>Agrega hábitos desde las recomendaciones para crear tu plan personalizado</em>';
+    }
+    
+    // Actualizar recursos
+    if (savedResources.length > 0) {
+        resourcesDiv.innerHTML = savedResources.map((resource, index) => `
+            <div style="margin-bottom: 10px; padding: 10px; background: white; border-radius: 5px; border-left: 3px solid var(--info-color);">
+                <span>${resource}</span>
+                <button onclick="removeResource(${index})" style="float: right; background: var(--danger-color); color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer;">
+                    ❌ Remover
+                </button>
+            </div>
+        `).join('');
+    } else {
+        resourcesDiv.innerHTML = '<em>Guarda recursos útiles para acceder fácilmente</em>';
+    }
+}
+
+// Remover hábito
+function removeHabit(index) {
+    myHabits.splice(index, 1);
+    localStorage.setItem('myHabits', JSON.stringify(myHabits));
+    updatePersonalPlan();
+    showNotification('Hábito removido', 'info');
+}
+
+// Remover recurso
+function removeResource(index) {
+    savedResources.splice(index, 1);
+    localStorage.setItem('savedResources', JSON.stringify(savedResources));
+    updatePersonalPlan();
+    showNotification('Recurso removido', 'info');
+}
+
+// Mostrar notificación
+function showNotification(message, type) {
+    const notification = document.createElement('div');
+    notification.className = `flash-message flash-${type}`;
+    notification.textContent = message;
+    notification.style.position = 'fixed';
+    notification.style.top = '20px';
+    notification.style.right = '20px';
+    notification.style.zIndex = '1000';
+    notification.style.minWidth = '250px';
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.style.transition = 'opacity 0.5s ease';
+        notification.style.opacity = '0';
+        setTimeout(() => {
+            document.body.removeChild(notification);
+        }, 500);
+    }, 3000);
+}
+
+// Descargar recomendaciones
+function downloadRecommendations() {
+    const data = {
+        fecha: new Date().toISOString(),
+        usuario: '{{ session.usuario_nombre }}',
+        recomendaciones: {{ recomendaciones|tojson|safe if recomendaciones else '{}' }},
+        alertas: {{ alertas|tojson|safe if alertas else '[]' }},
+        plan_personal: {
+            habitos: myHabits,
+            recursos_guardados: savedResources
+        }
+    };
+    
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `recomendaciones_${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    showNotification('Recomendaciones descargadas exitosamente', 'success');
+}
+
+// Inicializar página
+document.addEventListener('DOMContentLoaded', function() {
+    updatePersonalPlan();
+    
+    // Animaciones de entrada
+    const cards = document.querySelectorAll('.card');
+    cards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        
+        setTimeout(() => {
+            card.style.transition = 'all 0.6s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, index * 150);
+    });
+});
+
+// Recordatorio diario (opcional)
+function setDailyReminder() {
+    if ('Notification' in window && Notification.permission === 'granted') {
+        localStorage.setItem('lastReminderDate', new Date().toDateString());
+        showNotification('Recordatorio diario activado', 'success');
+    } else if ('Notification' in window && Notification.permission !== 'denied') {
+        Notification.requestPermission().then(permission => {
+            if (permission === 'granted') {
+                localStorage.setItem('lastReminderDate', new Date().toDateString());
+                showNotification('Recordatorio diario activado', 'success');
+            }
+        });
+    }
+}
+
+// Verificar si mostrar recordatorio
+function checkDailyReminder() {
+    const lastReminder = localStorage.getItem('lastReminderDate');
+    const today = new Date().toDateString();
+    
+    if (lastReminder !== today && 'Notification' in window && Notification.permission === 'granted') {
+        new Notification('Monitoreo Emocional', {
+            body: 'No olvides completar tu encuesta diaria de bienestar',
+            icon: '/static/icon.png'
+        });
+        localStorage.setItem('lastReminderDate', today);
+    }
+}
+
+// Verificar recordatorio al cargar
+checkDailyReminder();
+</script>
+{% endblock %}

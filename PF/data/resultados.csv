@@ -1,0 +1,21 @@
+usuario_id,fecha,tipo_alerta,descripcion,nivel_riesgo
+2,2025-11-06 16:00:22,nivel_critico,Nivel crítico sostenido: 3 de 5 encuestas con puntuación baja (promedio: 4.0),critico
+3,2025-11-06 16:00:22,nivel_critico,Nivel crítico sostenido: 5 de 5 encuestas con puntuación baja (promedio: 3.0),critico
+4,2025-11-06 16:00:22,nivel_critico,Nivel crítico sostenido: 5 de 5 encuestas con puntuación baja (promedio: 2.2),critico
+3,2025-11-06 16:00:22,insomnio,Patrón de poco sueño: 7 días con menos de 5 horas,alto
+3,2025-11-06 16:00:22,aislamiento_social,Patrón de aislamiento: 5 de 5 encuestas con baja socialización,alto
+4,2025-11-06 16:00:22,aislamiento_social,Patrón de aislamiento: 5 de 5 encuestas con baja socialización,alto
+2,2025-11-06 16:04:07,nivel_critico,Nivel crítico sostenido: 3 de 5 encuestas con puntuación baja (promedio: 4.0),critico
+3,2025-11-06 16:04:07,nivel_critico,Nivel crítico sostenido: 5 de 5 encuestas con puntuación baja (promedio: 3.0),critico
+4,2025-11-06 16:04:07,nivel_critico,Nivel crítico sostenido: 5 de 5 encuestas con puntuación baja (promedio: 2.2),critico
+6,2025-11-06 16:04:07,nivel_critico,Nivel crítico sostenido: 3 de 5 encuestas con puntuación baja (promedio: 4.0),critico
+7,2025-11-06 16:04:07,nivel_critico,Nivel crítico sostenido: 5 de 5 encuestas con puntuación baja (promedio: 3.1),critico
+8,2025-11-06 16:04:07,nivel_critico,Nivel crítico sostenido: 5 de 5 encuestas con puntuación baja (promedio: 2.3),critico
+3,2025-11-06 16:04:07,insomnio,Patrón de poco sueño: 7 días con menos de 5 horas,alto
+7,2025-11-06 16:04:07,insomnio,Patrón de poco sueño: 7 días con menos de 5 horas,alto
+3,2025-11-06 16:04:07,aislamiento_social,Patrón de aislamiento: 5 de 5 encuestas con baja socialización,alto
+4,2025-11-06 16:04:07,aislamiento_social,Patrón de aislamiento: 5 de 5 encuestas con baja socialización,alto
+7,2025-11-06 16:04:07,aislamiento_social,Patrón de aislamiento: 5 de 5 encuestas con baja socialización,alto
+8,2025-11-06 16:04:07,aislamiento_social,Patrón de aislamiento: 5 de 5 encuestas con baja socialización,alto
+9,2025-11-07 09:32:15,nivel_bajo,Múltiples encuestas con puntuación baja: 2 de 5,medio
+9,2025-11-07 09:32:15,nivel_bajo,Múltiples encuestas con puntuación baja: 2 de 5,medio

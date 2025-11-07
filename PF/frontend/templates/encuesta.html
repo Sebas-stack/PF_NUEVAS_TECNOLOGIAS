@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+
+{% block title %}Encuesta Emocional - Monitoreo Emocional{% endblock %}
+
+{% block content %}
+<div class="survey-form fade-in">
+    <h1 style="text-align: center; color: var(--primary-color); margin-bottom: 20px;">
+        📝 Encuesta de Estado Emocional
+    </h1>
+    <p style="text-align: center; color: #666; margin-bottom: 30px;">
+        Comparte cómo te sientes hoy. Esta información nos ayuda a entender tu bienestar.
+    </p>
+    
+    <form method="POST" action="{{ url_for('encuesta') }}" id="surveyForm">
+        {% for pregunta in preguntas %}
+        <div class="question-group">
+            <div class="question-title">
+                {{ pregunta.pregunta }}
+            </div>
+            
+            {% if pregunta.tipo == 'escala' %}
+                <div class="scale-input">
+                    <span>{{ pregunta.etiquetas['1'] }}</span>
+                    <input type="range" 
+                            id="{{ pregunta.id }}" 
+                            name="{{ pregunta.id }}" 
+                            min="{{ pregunta.rango[0] }}" 
+                            max="{{ pregunta.rango[1] }}" 
+                            value="5" 
+                            oninput="updateScaleValue('{{ pregunta.id }}', this.value)"
+                            required>
+                    <span>{{ pregunta.etiquetas['10'] }}</span>
+                </div>
+                <div class="scale-labels">
+                    <span>Valor seleccionado: <strong id="{{ pregunta.id }}_value">5</strong></span>
+                </div>
+            
+            {% elif pregunta.tipo == 'numero' %}
+                <input type="number" 
+                        id="{{ pregunta.id }}" 
+                        name="{{ pregunta.id }}" 
+                        min="{{ pregunta.rango[0] }}" 
+                        max="{{ pregunta.rango[1] }}" 
+                        step="0.5"
+                        class="form-control" 
+                        placeholder="Ingresa un número entre {{ pregunta.rango[0] }} y {{ pregunta.rango[1] }}"
+                        required>
+            
+            {% elif pregunta.tipo == 'seleccion' %}
+                <div class="radio-group">
+                    {% for opcion in pregunta.opciones %}
+                    <div class="radio-option">
+                        <input type="radio" 
+                                id="{{ pregunta.id }}_{{ opcion }}" 
+                                name="{{ pregunta.id }}" 
+                                value="{{ opcion }}" 
+                                required>
+                        <label for="{{ pregunta.id }}_{{ opcion }}">
+                            {{ opcion.replace('_', ' ').title() }}
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+        
+        <div style="text-align: center; margin-top: 40px;">
+            <button type="submit" class="btn" style="padding: 15px 40px; font-size: 16px;">
+                💾 Guardar Encuesta
+            </button>
+        </div>
+    </form>
+</div>
+
+<div style="text-align: center; margin-top: 30px; color: white;">
+    <div style="max-width: 600px; margin: 0 auto; background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px;">
+        <h4>💡 Consejos para completar la encuesta</h4>
+        <ul style="text-align: left; margin-top: 10px; font-size: 14px;">
+            <li>Sé honesto/a con tus respuestas</li>
+            <li>Piensa en cómo te has sentido en el día de hoy</li>
+            <li>No hay respuestas correctas o incorrectas</li>
+            <li>Completa la encuesta regularmente para mejores resultados</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Función para actualizar el valor mostrado en las escalas
+function updateScaleValue(fieldId, value) {
+    document.getElementById(fieldId + '_value').textContent = value;
+}
+
+// Validación y animaciones del formulario
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('surveyForm');
+    const questionGroups = document.querySelectorAll('.question-group');
+    
+    // Animación progresiva de las preguntas
+    questionGroups.forEach((group, index) => {
+        group.style.opacity = '0';
+        group.style.transform = 'translateY(20px)';
+        
+        setTimeout(() => {
+            group.style.transition = 'all 0.5s ease';
+            group.style.opacity = '1';
+            group.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+    
+    // Progreso del formulario
+    let completedQuestions = 0;
+    const totalQuestions = questionGroups.length;
+    
+    // Crear barra de progreso
+    const progressContainer = document.createElement('div');
+    progressContainer.style.cssText = `
+        background: #e0e0e0;
+        height: 10px;
+        border-radius: 5px;
+        margin-bottom: 30px;
+        overflow: hidden;
+    `;
+    
+    const progressBar = document.createElement('div');
+    progressBar.style.cssText = `
+        background: var(--primary-color);
+        height: 100%;
+        width: 0%;
+        transition: width 0.3s ease;
+        border-radius: 5px;
+    `;
+    
+    progressContainer.appendChild(progressBar);
+    form.insertBefore(progressContainer, form.firstChild);
+    
+    // Actualizar progreso cuando se responde una pregunta
+    form.addEventListener('change', function() {
+        updateProgress();
+    });
+    
+    form.addEventListener('input', function() {
+        updateProgress();
+    });
+    
+    function updateProgress() {
+        completedQuestions = 0;
+        
+        questionGroups.forEach(group => {
+            const inputs = group.querySelectorAll('input[required]');
+            let questionCompleted = false;
+            
+            inputs.forEach(input => {
+                if (input.type === 'radio') {
+                    if (group.querySelector('input[name="' + input.name + '"]:checked')) {
+                        questionCompleted = true;
+                    }
+                } else if (input.value.trim() !== '') {
+                    questionCompleted = true;
+                }
+            });
+            
+            if (questionCompleted) {
+                completedQuestions++;
+                group.style.borderColor = 'var(--success-color)';
+            } else {
+                group.style.borderColor = '#e0e0e0';
+            }
+        });
+        
+        const progress = (completedQuestions / totalQuestions) * 100;
+        progressBar.style.width = progress + '%';
+        
+        // Cambiar color de la barra según el progreso
+        if (progress === 100) {
+            progressBar.style.background = 'var(--success-color)';
+        } else if (progress >= 50) {
+            progressBar.style.background = 'var(--warning-color)';
+        } else {
+            progressBar.style.background = 'var(--primary-color)';
+        }
+    }
+    
+    // Validación final del formulario
+    form.addEventListener('submit', function(e) {
+        let allValid = true;
+        const errors = [];
+        
+        questionGroups.forEach((group, index) => {
+            const inputs = group.querySelectorAll('input[required]');
+            let questionAnswered = false;
+            
+            inputs.forEach(input => {
+                if (input.type === 'radio') {
+                    if (group.querySelector('input[name="' + input.name + '"]:checked')) {
+                        questionAnswered = true;
+                    }
+                } else if (input.value.trim() !== '') {
+                    // Validar rangos para inputs numéricos
+                    if (input.type === 'number') {
+                        const value = parseFloat(input.value);
+                        const min = parseFloat(input.min);
+                        const max = parseFloat(input.max);
+                        
+                        if (value < min || value > max) {
+                            errors.push(`La pregunta ${index + 1} debe estar entre ${min} y ${max}`);
+                            allValid = false;
+                            return;
+                        }
+                    }
+                    questionAnswered = true;
+                }
+            });
+            
+            if (!questionAnswered) {
+                errors.push(`Por favor responde la pregunta ${index + 1}`);
+                allValid = false;
+                group.style.borderColor = 'var(--danger-color)';
+                group.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+        
+        if (!allValid) {
+            e.preventDefault();
+            alert('Por favor completa todas las preguntas:\n' + errors.join('\n'));
+            return;
+        }
+        
+        // Mostrar confirmación
+        if (!confirm('¿Estás seguro/a de que quieres enviar la encuesta?')) {
+            e.preventDefault();
+            return;
+        }
+        
+        // Mostrar spinner de carga
+        const submitBtn = form.querySelector('button[type="submit"]');
+        submitBtn.innerHTML = '<div class="spinner" style="width: 20px; height: 20px; margin: 0 auto;"></div> Guardando...';
+        submitBtn.disabled = true;
+    });
+    
+    // Actualizar progreso inicial
+    updateProgress();
+});
+
+// Guardar progreso en localStorage (opcional)
+function saveProgress() {
+    const formData = new FormData(document.getElementById('surveyForm'));
+    const data = {};
+    for (let [key, value] of formData.entries()) {
+        data[key] = value;
+    }
+    localStorage.setItem('survey_progress', JSON.stringify(data));
+}
+
+// Cargar progreso guardado
+function loadProgress() {
+    const saved = localStorage.getItem('survey_progress');
+    if (saved) {
+        const data = JSON.parse(saved);
+        for (let [key, value] of Object.entries(data)) {
+            const input = document.querySelector(`[name="${key}"]`);
+            if (input) {
+                if (input.type === 'radio') {
+                    const radio = document.querySelector(`[name="${key}"][value="${value}"]`);
+                    if (radio) radio.checked = true;
+                } else {
+                    input.value = value;
+                    if (input.type === 'range') {
+                        updateScaleValue(key, value);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Cargar progreso al iniciar
+document.addEventListener('DOMContentLoaded', loadProgress);
+
+// Guardar progreso cuando se cambian los valores
+document.addEventListener('change', saveProgress);
+document.addEventListener('input', saveProgress);
+</script>
+{% endblock %}

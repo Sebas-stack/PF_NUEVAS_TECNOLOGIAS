@@ -1,0 +1,10 @@
+id,nombre,email,edad,genero,password,contexto_social,fecha_registro
+1,María González,maria.gonzalez@email.com,19,femenino,demo123,urbano,2025-11-06 16:00:21
+2,Carlos Ruiz,carlos.ruiz@email.com,22,masculino,demo123,vulnerable,2025-11-06 16:00:21
+3,Ana Patricia,ana.patricia@email.com,18,femenino,demo123,rural,2025-11-06 16:00:21
+4,Luis Fernando,luis.fernando@email.com,21,masculino,demo123,suburbano,2025-11-06 16:00:21
+5,María González,maria.gonzalez@email.com,19,femenino,demo123,urbano,2025-11-06 16:04:07
+6,Carlos Ruiz,carlos.ruiz@email.com,22,masculino,demo123,vulnerable,2025-11-06 16:04:07
+7,Ana Patricia,ana.patricia@email.com,18,femenino,demo123,rural,2025-11-06 16:04:07
+8,Luis Fernando,luis.fernando@email.com,21,masculino,demo123,suburbano,2025-11-06 16:04:07
+9,sebastian,sebastian@gmail.com,32,masculino,123456,urbano,2025-11-07 09:20:06
